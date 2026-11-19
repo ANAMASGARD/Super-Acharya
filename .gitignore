@@ -1,6 +1,9 @@
 .react-router/
 .generated/
 
+core
+core.*
+
 logs
 *.log
 npm-debug.log*
