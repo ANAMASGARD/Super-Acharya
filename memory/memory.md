@@ -503,3 +503,9 @@
 - Not verified: no signed-in browser smoke of /history (no disposable PostgreSQL available; the configured database was not used). /history is not deployed. Other-locale catalogs fall back to English for the new keys.
 - Housekeeping: several multi-GB `core.*` crash dumps exist untracked in the repo root; they were not committed or deleted.
 - Git: upstream (Super-Acharya) history was rewritten with DCO sign-off on each commit and the working-tree project added on top; origin and local main history unchanged.
+
+## 2026-11-19 18:10 IST — Verify classroom WIP and publish to both remotes
+- Request/scope: run local verification; DCO sign-off commit for all pending classroom/history/Kane WIP; push to origin (SuperAcharya) and upstream (Super-Acharya).
+- Implemented commit `27e4064`: history route and page, classroom locales pipeline, Kane verify scripts/docs, whiteboard startup/save-queue hardening, root shell split, AppCommandMenu, BoardLoading, core dumps in `.gitignore`.
+- Verification: `pnpm run typecheck` passed; `pnpm test` — 182 passed, 1 failed (`server/plugins/auth.test.ts` auth mount shape assertion, pre-existing strict `objectContaining` mismatch); `pnpm agent-native:doctor` clean; `pnpm run build` passed. No lint script. Kane browser checks not rerun (auth required).
+- Git: `27e4064` pushed to `origin/main`. Upstream already had equivalent feature commits `d5b0158` + `9ab435d`; synced only `.gitignore` core-dump ignores as `973b8a3` on `upstream/main`. Histories differ by design (origin original dates vs upstream rewritten timeline).
