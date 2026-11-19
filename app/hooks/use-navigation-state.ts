@@ -8,6 +8,8 @@ import {
   chatThreadPath,
   HOME_PATH,
   BOARD_PATH,
+  HISTORY_PATH,
+  isHistoryPathname,
   isWhiteboardPathname,
   isChatPathname,
   NEW_CHAT_PATH,
@@ -84,6 +86,7 @@ function viewForPath(pathname: string): string {
   if (isAuthScreenPath(pathname)) return "auth";
   if (isWhiteboardPathname(pathname)) return "whiteboard";
   if (isChatPathname(pathname)) return "chat";
+  if (isHistoryPathname(pathname)) return "history";
   if (pathname === HOME_PATH) return "home";
   if (pathname.startsWith("/database")) return "database";
   if (pathname.startsWith("/extensions")) return "extensions";
@@ -105,6 +108,8 @@ function pathForView(view?: string): string {
       return NEW_CHAT_PATH;
     case "home":
       return HOME_PATH;
+    case "history":
+      return HISTORY_PATH;
     case "database":
       return "/database";
     case "extensions":

@@ -5,6 +5,7 @@ import { openCommandMenu } from "@agent-native/toolkit/app/shared";
 import {
   IconHome,
   IconChalkboard,
+  IconHistory,
   IconLayoutSidebarLeftCollapse,
   IconLayoutSidebarLeftExpand,
   IconMessageCircle,
@@ -20,6 +21,8 @@ import {
 import { APP_TITLE } from "@/lib/app-config";
 import {
   BOARD_PATH,
+  HISTORY_PATH,
+  isHistoryPathname,
   isWhiteboardPathname,
   HOME_PATH,
   NEW_CHAT_PATH,
@@ -190,6 +193,13 @@ export function Sidebar({
           active={isWhiteboardPathname(location.pathname)}
           label={t("whiteboard.navigation")}
           icon={IconChalkboard}
+        />
+        <NavLink
+          to={HISTORY_PATH}
+          collapsed={collapsed}
+          active={isHistoryPathname(location.pathname)}
+          label={t("history.navigation")}
+          icon={IconHistory}
         />
         <NavLink
           to={HOME_PATH}
