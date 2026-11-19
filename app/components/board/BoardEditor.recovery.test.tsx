@@ -26,7 +26,10 @@ it("opens recovery choices without redirecting back to the failed board", async 
   const root = createRoot(host);
   const button = (label: string) => [...host.querySelectorAll("button")].find((node) => node.textContent === label)!;
   try {
-    await act(async () => root.render(<BoardEditor boardId="bbbbbbbbbbbbbbbbbbbbb" />));
+    const failedQuery = { data: undefined, error: new Error("Missing image"), refetch: vi.fn() };
+    await act(async () => root.render(
+      <BoardEditor boardId="bbbbbbbbbbbbbbbbbbbbb" boardQuery={failedQuery} libraryQuery={failedQuery} />,
+    ));
     await act(async () => button("whiteboard.open").click());
     expect(navigate).not.toHaveBeenCalled();
     expect(button("Broken · whiteboard.current").disabled).toBe(true);

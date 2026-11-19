@@ -10,6 +10,7 @@
     "build": "agent-native build",
     "start": "tsx scripts/start-production.ts",
     "typecheck": "agent-native typecheck",
+    "verify:kane": "tsx scripts/verify-kane.ts",
     "action": "agent-native action",
     "script": "agent-native script",
     "test": "vitest --run --passWithNoTests",

@@ -353,3 +353,7 @@ The private full-screen editor, shared CRUD actions, revision behavior, binary u
 - `nitro.config.ts` controls the separate production server build. Keep WebSockets enabled there as well as in development; keep the service worker and manifest revalidating. Do not assume Vite plugin options configure the production build.
 - Teacher requests can reach different instances: SQL generation/expiry and operation status are authoritative; in-process maps are fast paths. Do not restore process-ID-based false interruption or a memory-only acknowledgement wait.
 - The user owns the next Vercel deployment. Do not upload/promote further unless requested. Read `docs/vercel-deployment.md` for project, environment, runtime and five-minute Hobby limits. Do not imply that ten-minute speech or native PWA installation has been verified on that host.
+
+## Classroom browser checks with Kane
+
+After changing the classroom startup, saving, teacher math or cancellation flow, run the applicable `pnpm --silent run verify:kane <classroom|math|persistence|interruption>` check against a signed-in synthetic classroom. Use the classroom check for loading or teacher controls and the persistence check for editor changes. Codex must read the process exit status and local verdict, inspect the evidence for a failed check, fix a confirmed cause and rerun the same check. Report blocked authentication or provider setup separately. The contributor guide describes setup, evidence and recording. [Kane verification](docs/kane-verification.md)

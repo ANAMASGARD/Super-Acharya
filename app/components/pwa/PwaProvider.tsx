@@ -1,6 +1,5 @@
 import { appPath } from "@agent-native/core/client/api-path";
 import { useT } from "@agent-native/core/client/i18n";
-import { CommandMenu } from "@agent-native/toolkit/app/shared";
 import {
   createContext,
   useContext,
@@ -173,12 +172,5 @@ export function PwaProvider({ children }: { children: ReactNode }) {
         </DialogContent>
       </Dialog>
     </PwaContext.Provider>
-  );
-}
-export function PwaCommandItem() {
-  const { installed, install } = usePwa();
-  const t = useT();
-  return installed ? null : (
-    <CommandMenu.Item onSelect={install}>{t("pwa.install")}</CommandMenu.Item>
   );
 }

@@ -33,6 +33,8 @@ import {
   libraryItemsSchema,
   sceneSchema,
   sceneFileIds,
+  type Board,
+  type BoardLibrary,
   type BoardScene,
   type LibraryItems,
 } from "@shared/whiteboard";
@@ -49,7 +51,7 @@ import {
   Moon,
 } from "lucide-react";
 import { nanoid } from "nanoid";
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useBlocker, useNavigate } from "react-router";
 
 import { PwaBoardMenuItem } from "@/components/pwa/PwaBoardMenuItem";
@@ -72,7 +74,7 @@ import {
 import { loadBoardFiles, uploadBoardFile } from "@/lib/whiteboard/assets";
 import { SaveQueue } from "@/lib/whiteboard/save-queue";
 
-import TeacherPanel from "./TeacherPanel";
+const TeacherPanel = lazy(() => import("./TeacherPanel"));
 
 window.EXCALIDRAW_ASSET_PATH = appPath("/excalidraw-assets/");
 type Draft = { title: string; scene: BoardScene };
@@ -81,12 +83,23 @@ const message = (error: unknown) =>
     ? error.message
     : "Saving failed. Your drawing is still open.";
 
-export default function BoardEditor({ boardId }: { boardId: string }) {
+type EditorQuery<T> = {
+  data: T | undefined;
+  error: Error | null;
+  refetch: () => Promise<unknown>;
+};
+
+export default function BoardEditor({
+  boardId,
+  boardQuery,
+  libraryQuery,
+}: {
+  boardId: string;
+  boardQuery: EditorQuery<Board>;
+  libraryQuery: EditorQuery<BoardLibrary>;
+}) {
   const t = useT();
   const { helpOpen } = usePwa();
-  const boardQuery = useActionQuery("get-board", { id: boardId });
-  const libraryQuery = useActionQuery("get-board-library", {});
-  const listQuery = useActionQuery("list-boards", {});
   const navigate = useNavigate();
   const api = useRef<ExcalidrawImperativeAPI | null>(null);
   const editorRoot = useRef<HTMLDivElement>(null);
@@ -101,6 +114,15 @@ export default function BoardEditor({ boardId }: { boardId: string }) {
     undefined,
   );
   const previousSelection = useRef("");
+  // Elements can change in place. Track their ordered IDs and revision fields,
+  // independently of object identity, so menu and selection events stay cheap.
+  const lastScene = useRef<{
+    elements: Pick<
+      BoardScene["elements"][number],
+      "id" | "version" | "versionNonce"
+    >[];
+    appState: string | null;
+  }>({ elements: [], appState: null });
   const validationError = useRef<string | null>(null);
   const copyId = useRef<string | null>(null);
   const uploaded = useRef(new Set<string>());
@@ -115,6 +137,9 @@ export default function BoardEditor({ boardId }: { boardId: string }) {
   const [dialog, setDialog] = useState<"open" | "rename" | "files" | null>(
     null,
   );
+  const listQuery = useActionQuery("list-boards", {}, {
+    enabled: dialog === "open",
+  });
   const [title, setTitle] = useState("");
   const [busy, setBusy] = useState(false);
   const dirty = Boolean(
@@ -437,7 +462,7 @@ export default function BoardEditor({ boardId }: { boardId: string }) {
     setDialog(null);
   }
   async function saveCopy() {
-    const draft = boardQueue.current?.value;
+    const draft = boardQueue.current?.snapshot();
     if (!draft) return;
     const created = boardSchema.parse(
       await callAction("create-board", {
@@ -507,17 +532,38 @@ export default function BoardEditor({ boardId }: { boardId: string }) {
         });
       }, 300);
     }
-    if (!boardQueue.current) return;
+    const queue = boardQueue.current;
+    if (!queue) return;
     try {
-      const serialized: unknown = JSON.parse(
-        serializeAsJSON(elements, appState, {}, "local"),
-      );
-      const scene = sceneSchema.parse(serialized);
-      scene.appState = boardAppStateSchema.parse(appState);
+      const persistedState = boardAppStateSchema.parse(appState);
+      const stateKey = JSON.stringify(persistedState);
+      const last = lastScene.current;
+      let changed = last.appState !== stateKey || last.elements.length !== elements.length;
+      last.elements.length = elements.length;
+      for (const [index, element] of elements.entries()) {
+        const previous = last.elements[index];
+        if (
+          previous?.id === element.id &&
+          previous.version === element.version &&
+          previous.versionNonce === element.versionNonce
+        ) continue;
+        last.elements[index] = {
+          id: element.id,
+          version: element.version,
+          versionNonce: element.versionNonce,
+        };
+        changed = true;
+      }
+      if (!changed && !validationError.current) return;
+      last.appState = stateKey;
       validationError.current = null;
-      boardQueue.current.update({
-        title: boardQueue.current.value.title,
-        scene,
+      queue.defer(() => {
+        const serialized: unknown = JSON.parse(
+          serializeAsJSON(elements, appState, {}, "local"),
+        );
+        const scene = sceneSchema.parse(serialized);
+        scene.appState = persistedState;
+        return { title: queue.value.title, scene };
       });
     } catch (cause) {
       validationError.current = message(cause);
@@ -754,11 +800,13 @@ export default function BoardEditor({ boardId }: { boardId: string }) {
           </MainMenu.Item>
         </MainMenu>
       </Excalidraw>
-      <TeacherPanel
-        boardTools={teachingTools}
-        boardId={boardId}
-        suspended={helpOpen || dialog !== null || blocker.state === "blocked"}
-      />
+      <Suspense fallback={null}>
+        <TeacherPanel
+          boardTools={teachingTools}
+          boardId={boardId}
+          suspended={helpOpen || dialog !== null || blocker.state === "blocked"}
+        />
+      </Suspense>
       <span
         role="status"
         aria-live="polite"
@@ -876,7 +924,7 @@ export default function BoardEditor({ boardId }: { boardId: string }) {
                 void perform(async () => {
                   const queue = boardQueue.current;
                   if (!queue) return;
-                  queue.update({ ...queue.value, title: title.trim() });
+                  queue.update({ ...queue.snapshot(), title: title.trim() });
                   await queue.flush();
                   setDialog(null);
                 });
@@ -895,7 +943,13 @@ export default function BoardEditor({ boardId }: { boardId: string }) {
             </form>
           ) : (
             <div className="max-h-[60vh] overflow-auto">
-              {listQuery.error && <p role="alert">{listQuery.error.message}</p>}
+              {listQuery.isPending && <p role="status">{t("whiteboard.loading")}</p>}
+              {listQuery.error && (
+                <div role="alert">
+                  <p>{listQuery.error.message}</p>
+                  <Button onClick={() => void listQuery.refetch()}>{t("whiteboard.retry")}</Button>
+                </div>
+              )}
               {listQuery.data &&
                 boardListSchema.parse(listQuery.data).boards.map((board) => (
                   <button

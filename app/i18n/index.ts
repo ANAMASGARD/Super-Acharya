@@ -1,19 +1,25 @@
-import { createToolkitI18nCatalog } from "@agent-native/toolkit/app/i18n";
+import {
+  createAgentNativeI18nCatalog,
+  type LocaleMessages,
+} from "@agent-native/core/client/i18n";
 
-import enUS from "./en-US";
+const sources = import.meta.glob<LocaleMessages>(
+  "/.generated/classroom-locales/en-US.json",
+  { eager: true, import: "default" },
+);
+const locales = import.meta.glob<LocaleMessages>(
+  ["/.generated/classroom-locales/*.json", "!**/en-US.json"],
+  { import: "default" },
+);
+const english = Object.values(sources)[0];
+if (!english) throw new Error("Missing compiled English classroom messages.");
 
-export const i18nCatalog = createToolkitI18nCatalog({
-  messages: enUS,
-  localeLoaders: {
-    "zh-CN": () => import("./zh-CN"),
-    "zh-TW": () => import("./zh-TW"),
-    "es-ES": () => import("./es-ES"),
-    "fr-FR": () => import("./fr-FR"),
-    "de-DE": () => import("./de-DE"),
-    "ja-JP": () => import("./ja-JP"),
-    "ko-KR": () => import("./ko-KR"),
-    "pt-BR": () => import("./pt-BR"),
-    "hi-IN": () => import("./hi-IN"),
-    "ar-SA": () => import("./ar-SA"),
-  },
+export const i18nCatalog = createAgentNativeI18nCatalog({
+  messages: english,
+  localeLoaders: Object.fromEntries(
+    Object.entries(locales).map(([file, load]) => [
+      file.substring(file.lastIndexOf("/") + 1, file.length - ".json".length),
+      load,
+    ]),
+  ),
 });

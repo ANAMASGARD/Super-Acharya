@@ -1,16 +1,22 @@
 import type { FilePart } from "@agent-native/agentkit";
 import type { AppShellSkeletonLayout } from "@agent-native/toolkit/app/shared";
+import type {
+  PromptComposerSubmitOptions,
+  Reference,
+} from "@agent-native/toolkit/composer";
 import {
   COMPOSER_CONTEXT_MAX_BYTES,
   COMPOSER_CONTEXT_MAX_ITEMS,
-  type PromptComposerSubmitOptions,
-  type Reference,
-} from "@agent-native/toolkit/composer";
+} from "@agent-native/toolkit/composer/context-items";
 
 export const HOME_PATH = "/home";
 export const BOARD_PATH = "/whiteboard";
 export function isWhiteboardPathname(pathname: string): boolean {
   return pathname === BOARD_PATH || pathname.startsWith(`${BOARD_PATH}/`);
+}
+export const HISTORY_PATH = "/history";
+export function isHistoryPathname(pathname: string): boolean {
+  return pathname === HISTORY_PATH || pathname.startsWith(`${HISTORY_PATH}/`);
 }
 export const NEW_CHAT_PATH = "/chat";
 

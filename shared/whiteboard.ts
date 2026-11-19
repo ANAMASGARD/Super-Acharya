@@ -80,14 +80,12 @@ export const sceneSchema = z
     appState: boardAppStateSchema,
   })
   .superRefine((scene, ctx) => {
-    if (
-      new TextEncoder().encode(JSON.stringify(scene)).byteLength >
-      8 * 1024 * 1024
-    )
+    const serialized = JSON.stringify(scene);
+    if (new TextEncoder().encode(serialized).byteLength > 8 * 1024 * 1024)
       ctx.addIssue({ code: "custom", message: "Drawing exceeds 8 MB" });
     if (new Set(scene.elements.map((e) => e.id)).size !== scene.elements.length)
       ctx.addIssue({ code: "custom", message: "Duplicate element IDs" });
-    if (/"data:[^\"]*;base64,/i.test(JSON.stringify(scene)))
+    if (/"data:[^\"]*;base64,/i.test(serialized))
       ctx.addIssue({ code: "custom", message: "Upload files separately" });
   });
 export type BoardScene = z.infer<typeof sceneSchema>;

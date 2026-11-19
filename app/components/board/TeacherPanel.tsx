@@ -1,6 +1,8 @@
 import type { AgentRunHandle } from "@agent-native/agentkit/client";
 import { callAction, useActionQuery } from "@agent-native/core/client/hooks";
 import { useT } from "@agent-native/core/client/i18n";
+// Agent-Native prebundles these two entry points together in Vite. Importing
+// the provider from /root separately creates a second React context in dev.
 import { useAgentKitControl } from "@agent-native/toolkit/app/agentkit/react/context";
 import { CoreAgentKitRoot } from "@agent-native/toolkit/app/chat/agentkit-chat/index";
 import { teacherContextSchema } from "@shared/teacher";

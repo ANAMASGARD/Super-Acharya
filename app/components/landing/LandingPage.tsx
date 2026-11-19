@@ -39,6 +39,7 @@ function ProfileAvatar({
   return (
     <Link
       to={BOARD_PATH}
+      prefetch="intent"
       aria-label={`${label}. Open the whiteboard.`}
       className="inline-flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-white bg-white text-sm font-semibold text-black"
     >
@@ -108,6 +109,7 @@ export default function LandingPage() {
               ) : (
                 <Link
                   to={SIGN_IN_PATH}
+                  prefetch="intent"
                   className="liquid-glass rounded-full px-6 py-2.5 text-sm text-white transition-transform hover:scale-[1.03]"
                 >
                   Sign in
@@ -131,6 +133,7 @@ export default function LandingPage() {
           <div className="animate-fade-rise-delay-2 mt-12">
             <Link
               to={BOARD_PATH}
+              prefetch="intent"
               className="liquid-glass flex items-center gap-2 rounded-full px-14 py-5 text-base text-white transition-transform hover:scale-[1.03]"
             >
               <Play size={18} />
